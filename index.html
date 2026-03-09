@@ -1,0 +1,1994 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AIVA 智能助手型产品设计</title>
+  <meta
+    name="description"
+    content="围绕 GUI、语音输入与任务反馈打造的 AI 助手型产品设计方案网页展示。"
+  />
+  <link
+    rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%2313263d'/%3E%3Cpath d='M18 31a14 14 0 0 1 28 0' stroke='%23ef8e38' stroke-width='5' stroke-linecap='round' fill='none'/%3E%3Cpath d='M25 31a7 7 0 0 1 14 0' stroke='%2368f0d7' stroke-width='5' stroke-linecap='round' fill='none'/%3E%3Cpath d='M32 31v14' stroke='white' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='49' r='5' fill='white'/%3E%3C/svg%3E"
+  />
+  <style>
+    :root {
+      --bg: #f6efe6;
+      --bg-soft: rgba(255, 255, 255, 0.7);
+      --surface: rgba(255, 250, 244, 0.84);
+      --surface-strong: rgba(255, 255, 255, 0.92);
+      --surface-dark: #13263d;
+      --surface-dark-soft: rgba(19, 38, 61, 0.92);
+      --text: #13263d;
+      --text-muted: #5c6b7a;
+      --teal: #127c73;
+      --teal-soft: #daf4ef;
+      --amber: #ef8e38;
+      --amber-soft: #fff0dc;
+      --rose: #e56b55;
+      --line: rgba(19, 38, 61, 0.09);
+      --shadow-xl: 0 28px 80px rgba(19, 38, 61, 0.14);
+      --shadow-lg: 0 18px 42px rgba(19, 38, 61, 0.12);
+      --shadow-md: 0 10px 24px rgba(19, 38, 61, 0.08);
+      --radius-xl: 32px;
+      --radius-lg: 24px;
+      --radius-md: 18px;
+      --radius-sm: 12px;
+      --max-width: 1240px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 18%, rgba(18, 124, 115, 0.14), transparent 28%),
+        radial-gradient(circle at 86% 12%, rgba(239, 142, 56, 0.16), transparent 24%),
+        radial-gradient(circle at 82% 82%, rgba(229, 107, 85, 0.14), transparent 24%),
+        linear-gradient(180deg, #fffaf4 0%, #f5ede3 48%, #f3ebdf 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(19, 38, 61, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(19, 38, 61, 0.025) 1px, transparent 1px);
+      background-size: 88px 88px;
+      mask-image: radial-gradient(circle at center, black 45%, transparent 100%);
+      opacity: 0.7;
+      z-index: 0;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    img,
+    svg {
+      display: block;
+      max-width: 100%;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .page-shell {
+      position: relative;
+      z-index: 1;
+    }
+
+    .container {
+      width: min(var(--max-width), calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      padding: 18px 0;
+      backdrop-filter: blur(22px);
+      background: linear-gradient(180deg, rgba(246, 239, 230, 0.94), rgba(246, 239, 230, 0.68));
+      border-bottom: 1px solid rgba(19, 38, 61, 0.06);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      background:
+        linear-gradient(140deg, rgba(18, 124, 115, 0.16), rgba(239, 142, 56, 0.18)),
+        rgba(255, 255, 255, 0.82);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6), var(--shadow-md);
+    }
+
+    .brand-mark svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    .brand-copy small {
+      display: block;
+      color: var(--text-muted);
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .brand-copy strong {
+      display: block;
+      font-size: 18px;
+    }
+
+    .nav {
+      display: inline-flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .nav a {
+      padding: 10px 14px;
+      border-radius: 999px;
+      color: var(--text-muted);
+      transition: all 0.25s ease;
+    }
+
+    .nav a:hover,
+    .nav a:focus-visible {
+      background: rgba(255, 255, 255, 0.82);
+      color: var(--text);
+      box-shadow: var(--shadow-md);
+      outline: none;
+    }
+
+    section {
+      padding: 34px 0 0;
+    }
+
+    .hero {
+      padding: 38px 0 20px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 28px;
+      align-items: stretch;
+    }
+
+    .hero-copy,
+    .hero-visual {
+      position: relative;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: var(--shadow-xl);
+    }
+
+    .hero-copy {
+      padding: 42px;
+      background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.88), rgba(255, 247, 239, 0.74)),
+        linear-gradient(180deg, rgba(18, 124, 115, 0.04), transparent 70%);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+    }
+
+    .hero-copy::after {
+      content: "";
+      position: absolute;
+      inset: auto -6% -20% auto;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(239, 142, 56, 0.14), transparent 72%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(18, 124, 115, 0.08);
+      color: var(--teal);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: currentColor;
+      box-shadow: 0 0 0 6px rgba(18, 124, 115, 0.14);
+    }
+
+    .hero h1 {
+      margin: 20px 0 14px;
+      font-size: clamp(42px, 7vw, 78px);
+      line-height: 0.95;
+      letter-spacing: -0.05em;
+      max-width: 12ch;
+    }
+
+    .hero h1 span {
+      display: block;
+      color: var(--amber);
+    }
+
+    .hero p.lead {
+      margin: 0;
+      max-width: 56ch;
+      font-size: 18px;
+      line-height: 1.9;
+      color: var(--text-muted);
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 28px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 20px;
+      border-radius: 999px;
+      border: 0;
+      cursor: pointer;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+
+    .btn:hover,
+    .btn:focus-visible {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+      outline: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #13263d, #0c4f68);
+      color: white;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.82);
+      color: var(--text);
+      box-shadow: inset 0 0 0 1px rgba(19, 38, 61, 0.08);
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 28px;
+    }
+
+    .stat-card {
+      padding: 18px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.72);
+      box-shadow: inset 0 0 0 1px rgba(19, 38, 61, 0.05);
+    }
+
+    .stat-card strong {
+      display: block;
+      font-size: 28px;
+      letter-spacing: -0.04em;
+    }
+
+    .stat-card span {
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .hero-visual {
+      padding: 24px;
+      background:
+        radial-gradient(circle at 22% 14%, rgba(18, 124, 115, 0.28), transparent 30%),
+        radial-gradient(circle at 85% 10%, rgba(239, 142, 56, 0.2), transparent 24%),
+        linear-gradient(160deg, #17314e 0%, #13263d 52%, #101f33 100%);
+      color: white;
+    }
+
+    .hero-visual::before {
+      content: "";
+      position: absolute;
+      inset: 18px;
+      border-radius: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      pointer-events: none;
+    }
+
+    .mock-window {
+      position: relative;
+      padding: 18px;
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 18px 36px rgba(2, 9, 18, 0.34);
+    }
+
+    .window-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 13px;
+    }
+
+    .window-dots {
+      display: inline-flex;
+      gap: 8px;
+    }
+
+    .window-dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.34);
+    }
+
+    .window-body {
+      display: grid;
+      grid-template-columns: 94px minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .mock-sidebar {
+      border-radius: 22px;
+      padding: 16px 14px;
+      background: rgba(255, 255, 255, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .mock-sidebar .nav-pill {
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 13px;
+    }
+
+    .mock-sidebar .nav-pill.active {
+      background: linear-gradient(135deg, rgba(18, 124, 115, 0.48), rgba(18, 124, 115, 0.14));
+      color: white;
+    }
+
+    .mock-main {
+      display: grid;
+      gap: 16px;
+    }
+
+    .mock-panel {
+      border-radius: 24px;
+      padding: 16px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .mock-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.64);
+    }
+
+    .mock-label::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--amber);
+      box-shadow: 0 0 0 5px rgba(239, 142, 56, 0.16);
+    }
+
+    .voice-bubble {
+      margin-top: 14px;
+      padding: 16px 18px;
+      border-radius: 20px 20px 20px 8px;
+      background: rgba(255, 255, 255, 0.08);
+      line-height: 1.7;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .wave {
+      display: flex;
+      align-items: end;
+      gap: 6px;
+      height: 54px;
+      margin-top: 16px;
+    }
+
+    .wave span {
+      width: 8px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #68f0d7, #1e8c86);
+      animation: pulse 1.2s ease-in-out infinite;
+      transform-origin: bottom;
+    }
+
+    .wave span:nth-child(2) { animation-delay: 0.1s; }
+    .wave span:nth-child(3) { animation-delay: 0.2s; }
+    .wave span:nth-child(4) { animation-delay: 0.3s; }
+    .wave span:nth-child(5) { animation-delay: 0.15s; }
+    .wave span:nth-child(6) { animation-delay: 0.05s; }
+    .wave span:nth-child(7) { animation-delay: 0.25s; }
+    .wave span:nth-child(8) { animation-delay: 0.35s; }
+
+    @keyframes pulse {
+      0%, 100% { height: 16px; opacity: 0.62; }
+      50% { height: 54px; opacity: 1; }
+    }
+
+    .task-steps {
+      display: grid;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .task-step {
+      display: grid;
+      grid-template-columns: 30px minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.06);
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 14px;
+    }
+
+    .task-step .index {
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      font-weight: 700;
+    }
+
+    .status {
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .status.done {
+      background: rgba(69, 211, 171, 0.18);
+      color: #8af1cf;
+    }
+
+    .status.live {
+      background: rgba(239, 142, 56, 0.18);
+      color: #ffd2a3;
+    }
+
+    .result-card {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.06));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .result-card h3 {
+      margin: 0 0 10px;
+      font-size: 18px;
+    }
+
+    .result-card p {
+      margin: 0;
+      color: rgba(255, 255, 255, 0.76);
+      line-height: 1.8;
+      font-size: 14px;
+    }
+
+    .floating-phone {
+      position: absolute;
+      right: 28px;
+      bottom: 18px;
+      width: 190px;
+      padding: 12px;
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(20px);
+      box-shadow: 0 16px 40px rgba(1, 9, 20, 0.36);
+      transform: rotate(-7deg);
+    }
+
+    .floating-phone .screen {
+      border-radius: 22px;
+      padding: 16px;
+      background: linear-gradient(180deg, rgba(245, 252, 251, 0.94), rgba(236, 247, 245, 0.86));
+      color: var(--text);
+    }
+
+    .phone-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .mic-ring {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      margin: 8px auto 14px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(18, 124, 115, 0.16), rgba(239, 142, 56, 0.18));
+      display: grid;
+      place-items: center;
+    }
+
+    .mic-ring::before,
+    .mic-ring::after {
+      content: "";
+      position: absolute;
+      inset: -10px;
+      border: 1px solid rgba(18, 124, 115, 0.28);
+      border-radius: 50%;
+      animation: ring 2.6s ease-out infinite;
+    }
+
+    .mic-ring::after {
+      animation-delay: 1.3s;
+    }
+
+    @keyframes ring {
+      0% { transform: scale(0.84); opacity: 0; }
+      20% { opacity: 0.55; }
+      100% { transform: scale(1.25); opacity: 0; }
+    }
+
+    .mic-ring svg {
+      width: 26px;
+      height: 26px;
+      color: var(--teal);
+    }
+
+    .transcript-chip {
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: white;
+      font-size: 13px;
+      line-height: 1.6;
+      box-shadow: var(--shadow-md);
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      align-items: end;
+      margin-bottom: 26px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: clamp(30px, 4vw, 54px);
+      line-height: 1;
+      letter-spacing: -0.045em;
+    }
+
+    .section-head p {
+      margin: 0;
+      max-width: 48ch;
+      color: var(--text-muted);
+      line-height: 1.85;
+      font-size: 16px;
+    }
+
+    .card-grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .problem-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .panel-card {
+      position: relative;
+      overflow: hidden;
+      padding: 26px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.7));
+      box-shadow: var(--shadow-lg);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+    }
+
+    .panel-card::before {
+      content: "";
+      position: absolute;
+      right: -34px;
+      top: -34px;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(18, 124, 115, 0.12), transparent 70%);
+      pointer-events: none;
+    }
+
+    .panel-card .icon {
+      width: 56px;
+      height: 56px;
+      display: grid;
+      place-items: center;
+      border-radius: 18px;
+      margin-bottom: 18px;
+    }
+
+    .panel-card.teal .icon {
+      background: rgba(18, 124, 115, 0.12);
+      color: var(--teal);
+    }
+
+    .panel-card.amber .icon {
+      background: rgba(239, 142, 56, 0.14);
+      color: var(--amber);
+    }
+
+    .panel-card.rose .icon {
+      background: rgba(229, 107, 85, 0.14);
+      color: var(--rose);
+    }
+
+    .panel-card h3 {
+      margin: 0 0 12px;
+      font-size: 24px;
+      letter-spacing: -0.03em;
+    }
+
+    .panel-card p,
+    .panel-card li {
+      color: var(--text-muted);
+      line-height: 1.8;
+      font-size: 15px;
+    }
+
+    .panel-card ul {
+      margin: 14px 0 0;
+      padding-left: 18px;
+    }
+
+    .panel-card li + li {
+      margin-top: 8px;
+    }
+
+    .journey-shell {
+      border-radius: 36px;
+      padding: 26px;
+      background: linear-gradient(180deg, rgba(18, 124, 115, 0.08), rgba(255, 255, 255, 0.72));
+      box-shadow: var(--shadow-lg);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+    }
+
+    .journey-track {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .journey-track::before {
+      content: "";
+      position: absolute;
+      top: 56px;
+      left: 8%;
+      right: 8%;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(18, 124, 115, 0.32), rgba(239, 142, 56, 0.3), rgba(229, 107, 85, 0.28));
+      z-index: 0;
+    }
+
+    .journey-card {
+      position: relative;
+      z-index: 1;
+      padding: 22px;
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.84);
+      box-shadow: var(--shadow-md);
+    }
+
+    .journey-number {
+      width: 54px;
+      height: 54px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #13263d, #0c4f68);
+      color: white;
+      font-size: 20px;
+      font-weight: 700;
+      box-shadow: 0 8px 22px rgba(19, 38, 61, 0.18);
+    }
+
+    .journey-card h3 {
+      margin: 18px 0 10px;
+      font-size: 24px;
+    }
+
+    .journey-card small {
+      display: block;
+      color: var(--teal);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .journey-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .journey-list div {
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(18, 124, 115, 0.07);
+      color: var(--text);
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    .architecture-grid {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 18px;
+    }
+
+    .site-map {
+      display: grid;
+      gap: 16px;
+    }
+
+    .site-node {
+      display: grid;
+      grid-template-columns: 88px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+      padding: 18px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.84);
+      box-shadow: var(--shadow-md);
+    }
+
+    .site-index {
+      width: 72px;
+      height: 72px;
+      display: grid;
+      place-items: center;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(18, 124, 115, 0.16), rgba(18, 124, 115, 0.06));
+      color: var(--teal);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    .site-node h3 {
+      margin: 0 0 8px;
+      font-size: 22px;
+    }
+
+    .site-node p {
+      margin: 0;
+      color: var(--text-muted);
+      line-height: 1.8;
+    }
+
+    .feature-board {
+      padding: 24px;
+      border-radius: 30px;
+      background: var(--surface-dark-soft);
+      color: white;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .feature-board h3 {
+      margin: 0 0 18px;
+      font-size: 30px;
+      letter-spacing: -0.04em;
+    }
+
+    .feature-stack {
+      display: grid;
+      gap: 14px;
+    }
+
+    .feature-row {
+      display: grid;
+      grid-template-columns: 120px minmax(0, 1fr);
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .feature-row .label {
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 13px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .feature-row .content {
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.09);
+      line-height: 1.8;
+      color: rgba(255, 255, 255, 0.86);
+      font-size: 14px;
+    }
+
+    .scenario-grid {
+      display: grid;
+      grid-template-columns: 0.94fr 1.06fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .scenario-menu,
+    .scenario-stage {
+      border-radius: 30px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+
+    .scenario-menu {
+      padding: 20px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.84), rgba(255, 255, 255, 0.74));
+    }
+
+    .scenario-menu h3,
+    .scenario-stage h3 {
+      margin: 0 0 14px;
+      font-size: 30px;
+      letter-spacing: -0.04em;
+    }
+
+    .scenario-buttons {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .scenario-btn {
+      width: 100%;
+      text-align: left;
+      border: 0;
+      border-radius: 22px;
+      padding: 18px;
+      background: rgba(18, 124, 115, 0.06);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .scenario-btn strong {
+      display: block;
+      font-size: 18px;
+      margin-bottom: 6px;
+    }
+
+    .scenario-btn span {
+      color: var(--text-muted);
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    .scenario-btn.active,
+    .scenario-btn:hover,
+    .scenario-btn:focus-visible {
+      background: linear-gradient(135deg, rgba(18, 124, 115, 0.12), rgba(239, 142, 56, 0.12));
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+      outline: none;
+    }
+
+    .scenario-stage {
+      position: relative;
+      padding: 24px;
+      background: linear-gradient(160deg, #142b45 0%, #102336 58%, #101f33 100%);
+      color: white;
+    }
+
+    .scenario-stage::before {
+      content: "";
+      position: absolute;
+      inset: auto -10% -30% auto;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(239, 142, 56, 0.18), transparent 72%);
+      pointer-events: none;
+    }
+
+    .stage-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: start;
+      position: relative;
+      z-index: 1;
+    }
+
+    .stage-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .stage-badge::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--amber);
+    }
+
+    .stage-copy {
+      position: relative;
+      z-index: 1;
+      margin-top: 20px;
+    }
+
+    .stage-copy p {
+      margin: 10px 0 0;
+      color: rgba(255, 255, 255, 0.76);
+      line-height: 1.85;
+    }
+
+    .stage-layout {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .stage-panel {
+      padding: 18px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .stage-panel h4 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      color: rgba(255, 255, 255, 0.74);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .stage-transcript {
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.08);
+      line-height: 1.8;
+    }
+
+    .stage-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .stage-list-item {
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.08);
+      line-height: 1.7;
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 14px;
+    }
+
+    .stage-preview {
+      min-height: 220px;
+      display: grid;
+      gap: 12px;
+      align-content: start;
+    }
+
+    .preview-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(69, 211, 171, 0.14);
+      color: #9af1d1;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .preview-card {
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .preview-card strong {
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .preview-card p {
+      margin: 0;
+      color: rgba(255, 255, 255, 0.74);
+      line-height: 1.75;
+      font-size: 14px;
+    }
+
+    .principles-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .principle {
+      padding: 24px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.76);
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+    }
+
+    .principle h3 {
+      margin: 0 0 12px;
+      font-size: 22px;
+    }
+
+    .principle p {
+      margin: 0;
+      color: var(--text-muted);
+      line-height: 1.8;
+    }
+
+    .mvp-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 18px;
+    }
+
+    .roadmap {
+      padding: 24px;
+      border-radius: 30px;
+      background: rgba(255, 255, 255, 0.8);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .roadmap h3,
+    .metric-card h3 {
+      margin: 0 0 14px;
+      font-size: 30px;
+      letter-spacing: -0.04em;
+    }
+
+    .roadmap-list {
+      display: grid;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .roadmap-item {
+      padding: 18px;
+      border-radius: 22px;
+      background: rgba(18, 124, 115, 0.06);
+      display: grid;
+      grid-template-columns: 74px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .roadmap-item strong {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: #13263d;
+      color: white;
+      font-size: 14px;
+    }
+
+    .roadmap-item p {
+      margin: 0;
+      color: var(--text-muted);
+      line-height: 1.8;
+    }
+
+    .metric-card {
+      padding: 24px;
+      border-radius: 30px;
+      background: linear-gradient(180deg, rgba(239, 142, 56, 0.12), rgba(255, 255, 255, 0.78));
+      box-shadow: var(--shadow-lg);
+    }
+
+    .metric-stack {
+      display: grid;
+      gap: 12px;
+    }
+
+    .metric {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.72);
+    }
+
+    .metric span {
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    .metric strong {
+      font-size: 24px;
+      letter-spacing: -0.04em;
+    }
+
+    .footer {
+      padding: 48px 0 56px;
+    }
+
+    .footer-shell {
+      padding: 28px;
+      border-radius: 28px;
+      background: linear-gradient(140deg, rgba(19, 38, 61, 0.96), rgba(17, 33, 52, 0.94));
+      color: white;
+      box-shadow: var(--shadow-xl);
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .footer-shell h2 {
+      margin: 0 0 10px;
+      font-size: clamp(28px, 4vw, 46px);
+      letter-spacing: -0.045em;
+    }
+
+    .footer-shell p {
+      margin: 0;
+      color: rgba(255, 255, 255, 0.7);
+      line-height: 1.85;
+      max-width: 52ch;
+    }
+
+    .footer-tags {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .footer-tags span {
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.84);
+      font-size: 13px;
+    }
+
+    .reveal {
+      opacity: 1;
+      transform: none;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    @media (max-width: 1100px) {
+      .hero-grid,
+      .architecture-grid,
+      .scenario-grid,
+      .mvp-grid,
+      .footer-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .floating-phone {
+        position: static;
+        width: min(100%, 320px);
+        margin-top: 18px;
+        margin-left: auto;
+        transform: none;
+      }
+
+      .hero-visual {
+        padding-bottom: 24px;
+      }
+
+      .window-body,
+      .stage-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .problem-grid,
+      .principles-grid,
+      .journey-track {
+        grid-template-columns: 1fr;
+      }
+
+      .journey-track::before {
+        display: none;
+      }
+
+      .hero-copy {
+        padding: 32px 24px;
+      }
+
+      .hero-stats {
+        grid-template-columns: 1fr;
+      }
+
+      .section-head {
+        align-items: start;
+        flex-direction: column;
+      }
+
+      .footer-tags {
+        justify-content: flex-start;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .topbar {
+        padding: 14px 0;
+      }
+
+      .topbar-inner {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .nav {
+        justify-content: flex-start;
+      }
+
+      .hero {
+        padding-top: 18px;
+      }
+
+      .hero h1 {
+        max-width: none;
+      }
+
+      .mock-window,
+      .journey-shell,
+      .scenario-stage,
+      .scenario-menu,
+      .roadmap,
+      .metric-card,
+      .feature-board {
+        padding: 18px;
+      }
+
+      .site-node,
+      .roadmap-item,
+      .feature-row {
+        grid-template-columns: 1fr;
+      }
+
+      .site-index {
+        width: 64px;
+        height: 64px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a class="brand" href="#top">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M5 12a7 7 0 0 1 14 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M8.5 12a3.5 3.5 0 0 1 7 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M12 12v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="12" cy="19" r="2" fill="currentColor"/>
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <small>AI Assistant Experience</small>
+            <strong>AIVA 智能助手型产品设计</strong>
+          </span>
+        </a>
+        <nav class="nav" aria-label="页面导航">
+          <a href="#problems">问题拆解</a>
+          <a href="#journey">核心链路</a>
+          <a href="#architecture">页面结构</a>
+          <a href="#prototype">交互预览</a>
+          <a href="#mvp">需求框架</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="container hero-grid">
+          <div class="hero-copy reveal">
+            <span class="eyebrow">GUI + Voice + Intelligent Feedback</span>
+            <h1>
+              AIVA
+              <span>把 AI 助手从“会聊天”变成“能完成任务”</span>
+            </h1>
+            <p class="lead">
+              这是一个围绕 GUI、语音输入与任务反馈打造的智能助手产品方案。设计核心不是让回答更长，而是让用户更快发起任务、更清楚理解过程、更低风险确认结果。
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#prototype">查看交互预览</a>
+              <a class="btn btn-secondary" href="#architecture">查看页面结构</a>
+            </div>
+            <div class="hero-stats">
+              <article class="stat-card">
+                <strong>3 段</strong>
+                <span>围绕信息获取、任务执行、结果确认构建完整使用闭环。</span>
+              </article>
+              <article class="stat-card">
+                <strong>6 页</strong>
+                <span>从首页任务台到结果确认页，形成清晰页面地图。</span>
+              </article>
+              <article class="stat-card">
+                <strong>P0-P2</strong>
+                <span>覆盖 MVP 到增强能力的需求分层，便于后续排期落地。</span>
+              </article>
+            </div>
+          </div>
+
+          <div class="hero-visual reveal">
+            <div class="mock-window">
+              <div class="window-top">
+                <div class="window-dots" aria-hidden="true">
+                  <span></span><span></span><span></span>
+                </div>
+                <span>AIVA Command Deck</span>
+              </div>
+              <div class="window-body">
+                <aside class="mock-sidebar">
+                  <div class="nav-pill active">任务台</div>
+                  <div class="nav-pill">会话</div>
+                  <div class="nav-pill">执行</div>
+                  <div class="nav-pill">结果</div>
+                  <div class="nav-pill">历史</div>
+                </aside>
+                <div class="mock-main">
+                  <div class="mock-panel">
+                    <span class="mock-label">语音输入</span>
+                    <div class="voice-bubble">
+                      “把今天的评审会议整理成纪要，拆出责任人和截止时间，再给团队发一版邮件草稿。”
+                    </div>
+                    <div class="wave" aria-hidden="true">
+                      <span style="height: 22px;"></span>
+                      <span style="height: 36px;"></span>
+                      <span style="height: 28px;"></span>
+                      <span style="height: 46px;"></span>
+                      <span style="height: 20px;"></span>
+                      <span style="height: 42px;"></span>
+                      <span style="height: 26px;"></span>
+                      <span style="height: 34px;"></span>
+                    </div>
+                  </div>
+                  <div class="mock-panel">
+                    <span class="mock-label">任务执行面板</span>
+                    <div class="task-steps">
+                      <div class="task-step">
+                        <span class="index">1</span>
+                        <span>整理会议内容与关键决策</span>
+                        <span class="status done">已完成</span>
+                      </div>
+                      <div class="task-step">
+                        <span class="index">2</span>
+                        <span>提取责任人与时间节点</span>
+                        <span class="status done">已完成</span>
+                      </div>
+                      <div class="task-step">
+                        <span class="index">3</span>
+                        <span>生成邮件草稿并等待确认</span>
+                        <span class="status live">进行中</span>
+                      </div>
+                    </div>
+                    <div class="result-card">
+                      <h3>当前任务反馈</h3>
+                      <p>系统已生成纪要摘要、行动清单和邮件草稿，下一步只需确认语气与收件人范围即可执行发送。</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="floating-phone" aria-hidden="true">
+              <div class="screen">
+                <div class="phone-head">
+                  <span>Voice Mode</span>
+                  <span>09:41</span>
+                </div>
+                <div class="mic-ring">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <rect x="9" y="4" width="6" height="10" rx="3" stroke="currentColor" stroke-width="2"/>
+                    <path d="M6 11a6 6 0 0 0 12 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M12 17v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M9 20h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div class="transcript-chip">“帮我把这段方案精简成 3 条汇报要点。”</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="problems">
+        <div class="container">
+          <div class="section-head reveal">
+            <div>
+              <span class="eyebrow">Problem Framing</span>
+              <h2>大模型工具好用，但助手体验还不完整</h2>
+            </div>
+            <p>
+              当前 AI 产品经常停留在“能回答”的层面，却没有把“理解、执行、确认”做成统一体验。AIVA 的设计从最常见的断点反推页面结构和交互逻辑。
+            </p>
+          </div>
+          <div class="card-grid problem-grid">
+            <article class="panel-card teal reveal">
+              <div class="icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <circle cx="11" cy="11" r="6" stroke="currentColor" stroke-width="2"/>
+                  <path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <h3>信息获取</h3>
+              <p>用户知道自己想解决什么，但不一定知道该怎么提问。开放式输入让结果高度依赖 Prompt 质量。</p>
+              <ul>
+                <li>不会提问导致上下文缺失</li>
+                <li>回答很长但结论不够快</li>
+                <li>来源不清，难以直接采纳</li>
+              </ul>
+            </article>
+
+            <article class="panel-card amber reveal">
+              <div class="icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M4 12h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M12 4v16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/>
+                </svg>
+              </div>
+              <h3>任务执行</h3>
+              <p>用户把目标交给 AI 后，常常看不到系统到底在做什么，执行状态缺乏透明度，控制感不足。</p>
+              <ul>
+                <li>不知道任务是否真正开始</li>
+                <li>多步骤执行过程不可见</li>
+                <li>高风险动作缺少授权节点</li>
+              </ul>
+            </article>
+
+            <article class="panel-card rose reveal">
+              <div class="icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M5 12l4 4L19 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/>
+                </svg>
+              </div>
+              <h3>结果确认</h3>
+              <p>AI 输出不等于任务完成。真正的断点出现在结果无法快速校验、无法直接执行、无法顺畅进入下一步。</p>
+              <ul>
+                <li>结果难对比，风险不可见</li>
+                <li>不能一键采纳或继续处理</li>
+                <li>后续动作与历史沉淀脱节</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="journey">
+        <div class="container">
+          <div class="section-head reveal">
+            <div>
+              <span class="eyebrow">Core Journey</span>
+              <h2>围绕三段核心使用链路重构 AI 助手</h2>
+            </div>
+            <p>
+              产品流程不再是单一会话流，而是可被感知、可被确认的任务流。用户可以知道输入被如何理解，任务如何推进，结果如何被采纳。
+            </p>
+          </div>
+          <div class="journey-shell reveal">
+            <div class="journey-track">
+              <article class="journey-card">
+                <div class="journey-number">01</div>
+                <h3>信息获取</h3>
+                <small>Ask Less, Know Faster</small>
+                <div class="journey-list">
+                  <div>自动识别“查询 / 总结 / 比较”类意图，只补充关键缺口。</div>
+                  <div>结果分为速读层与深读层，先给结论，再展开来源与细节。</div>
+                  <div>支持一键继续追问或转成任务，减少重新组织输入。</div>
+                </div>
+              </article>
+
+              <article class="journey-card">
+                <div class="journey-number">02</div>
+                <h3>任务执行</h3>
+                <small>See the System Work</small>
+                <div class="journey-list">
+                  <div>将自然语言目标转成任务卡，明确输入、输出和执行步骤。</div>
+                  <div>实时展示状态机与时间线，允许暂停、修改和终止。</div>
+                  <div>对工具调用和权限申请做可视化反馈，增强控制感。</div>
+                </div>
+              </article>
+
+              <article class="journey-card">
+                <div class="journey-number">03</div>
+                <h3>结果确认</h3>
+                <small>Preview Before Action</small>
+                <div class="journey-list">
+                  <div>所有高后果动作统一进入预览与确认环节，避免误执行。</div>
+                  <div>用摘要、差异、风险说明和影响范围帮助用户快速判断。</div>
+                  <div>确认后自动沉淀到历史记录、记忆和可复用模板中。</div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="architecture">
+        <div class="container">
+          <div class="section-head reveal">
+            <div>
+              <span class="eyebrow">Architecture</span>
+              <h2>页面结构与功能框架围绕任务闭环展开</h2>
+            </div>
+            <p>
+              页面不是把文档搬上网页，而是把产品逻辑可视化。左边是页面地图，右边是能力栈，帮助读者快速理解这个助手型产品如何工作。
+            </p>
+          </div>
+          <div class="architecture-grid">
+            <div class="site-map">
+              <article class="site-node reveal">
+                <div class="site-index">Page 1</div>
+                <div>
+                  <h3>首页 / 任务台</h3>
+                  <p>用一句话输入框、语音按钮、快捷任务卡和最近任务入口降低启动成本，适合快速开始和回到未完成任务。</p>
+                </div>
+              </article>
+              <article class="site-node reveal">
+                <div class="site-index">Page 2</div>
+                <div>
+                  <h3>会话工作台</h3>
+                  <p>将对话区、任务卡、附件区和执行面板整合在一个工作界面里，让聊天流升级为任务流。</p>
+                </div>
+              </article>
+              <article class="site-node reveal">
+                <div class="site-index">Page 3</div>
+                <div>
+                  <h3>执行详情页</h3>
+                  <p>通过步骤时间线、工具调用记录和异常反馈，回答“系统在做什么”“是否需要我介入”两个关键问题。</p>
+                </div>
+              </article>
+              <article class="site-node reveal">
+                <div class="site-index">Page 4</div>
+                <div>
+                  <h3>结果确认页</h3>
+                  <p>用结构化结果、来源引用、差异对比和确认按钮，帮助用户快速判断是否直接采纳并执行下一步。</p>
+                </div>
+              </article>
+              <article class="site-node reveal">
+                <div class="site-index">Page 5</div>
+                <div>
+                  <h3>历史与记忆页</h3>
+                  <p>保存任务记录、偏好、收藏结果和常用模板，减少重复输入并支持连续性协作。</p>
+                </div>
+              </article>
+            </div>
+
+            <aside class="feature-board reveal">
+              <h3>能力栈</h3>
+              <div class="feature-stack">
+                <div class="feature-row">
+                  <div class="label">输入层</div>
+                  <div class="content">文本、语音、文件、图片和快捷意图并行存在，覆盖桌面与移动场景。</div>
+                </div>
+                <div class="feature-row">
+                  <div class="label">理解层</div>
+                  <div class="content">意图识别、槽位补全、上下文管理与风险识别，用最少的追问换取最完整的任务定义。</div>
+                </div>
+                <div class="feature-row">
+                  <div class="label">执行层</div>
+                  <div class="content">信息检索、内容生成、多步骤任务编排和外部工具调用共同构成“做事”的能力。</div>
+                </div>
+                <div class="feature-row">
+                  <div class="label">反馈层</div>
+                  <div class="content">阶段结果预览、状态机、语音播报和异常提示让执行过程可见，而不是只在最后输出结果。</div>
+                </div>
+                <div class="feature-row">
+                  <div class="label">确认层</div>
+                  <div class="content">发送、保存、创建等高后果动作统一需要预览和确认，保证结果可控、可解释。</div>
+                </div>
+                <div class="feature-row">
+                  <div class="label">资产层</div>
+                  <div class="content">会话历史、用户偏好、记忆和模板沉淀为长期资产，提升下一次任务的效率和命中率。</div>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <section id="prototype">
+        <div class="container">
+          <div class="section-head reveal">
+            <div>
+              <span class="eyebrow">Interactive Preview</span>
+              <h2>用一个原型化场景看懂交互如何工作</h2>
+            </div>
+            <p>
+              下方是一个可切换的场景面板。它把同一套助手能力放到不同任务阶段里，展示输入效率、反馈清晰度和完成路径是如何被具体设计出来的。
+            </p>
+          </div>
+          <div class="scenario-grid">
+            <aside class="scenario-menu reveal">
+              <h3>切换任务阶段</h3>
+              <p style="margin: 0; color: var(--text-muted); line-height: 1.8;">
+                三个阶段对应三个最核心的体验问题。切换场景时，右侧内容会同步变化。
+              </p>
+              <div class="scenario-buttons">
+                <button class="scenario-btn active" type="button" data-scenario="info">
+                  <strong>信息获取</strong>
+                  <span>更少追问，更快得到可信结论。</span>
+                </button>
+                <button class="scenario-btn" type="button" data-scenario="task">
+                  <strong>任务执行</strong>
+                  <span>让系统过程可见，建立执行控制感。</span>
+                </button>
+                <button class="scenario-btn" type="button" data-scenario="confirm">
+                  <strong>结果确认</strong>
+                  <span>让高风险动作都先预览，再采纳。</span>
+                </button>
+              </div>
+            </aside>
+
+            <div class="scenario-stage reveal">
+              <div class="stage-top">
+                <div>
+                  <span class="stage-badge" id="scenarioBadge">Live Scenario</span>
+                  <h3 id="scenarioTitle" style="margin: 14px 0 0;">信息获取：先给结论，再给证据</h3>
+                </div>
+                <span style="color: rgba(255,255,255,0.54); font-size: 14px;" id="scenarioTag">AIVA / Ask Flow</span>
+              </div>
+              <div class="stage-copy">
+                <p id="scenarioDesc">
+                  系统先识别出这是一个“比较 + 总结”型请求，只补充关键范围，然后返回一句话结论、三条重点和可展开的来源说明。
+                </p>
+              </div>
+              <div class="stage-layout">
+                <div class="stage-panel">
+                  <h4>用户输入</h4>
+                  <div class="stage-transcript" id="scenarioTranscript">
+                    “帮我比较一下两个 AI 助手方案，重点看语音交互和任务反馈差异，结论要能直接拿去汇报。”
+                  </div>
+                  <h4 style="margin-top: 18px;">系统动作</h4>
+                  <div class="stage-list" id="scenarioSteps"></div>
+                </div>
+                <div class="stage-panel">
+                  <h4>结果预览</h4>
+                  <div class="stage-preview">
+                    <span class="preview-chip" id="scenarioChip">Summary Ready</span>
+                    <div class="preview-card">
+                      <strong id="scenarioPreviewTitle">一句话结论</strong>
+                      <p id="scenarioPreviewBody">
+                        方案 A 适合高频问答，方案 B 在语音发起和任务反馈上更适合做真正的助手型产品。
+                      </p>
+                    </div>
+                    <div class="preview-card">
+                      <strong id="scenarioPreviewExtraTitle">设计价值</strong>
+                      <p id="scenarioPreviewExtraBody">
+                        用户不需要先学会提 Prompt，系统通过追问最少的信息缺口，直接给出汇报可用答案。
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="principles">
+        <div class="container">
+          <div class="section-head reveal">
+            <div>
+              <span class="eyebrow">Interaction Principles</span>
+              <h2>三条交互主线决定体验上限</h2>
+            </div>
+            <p>
+              这不是抽象原则，而是直接约束页面和逻辑的产品规则。所有设计最终都要回到这三条线上判断是不是值得保留。
+            </p>
+          </div>
+          <div class="card-grid principles-grid">
+            <article class="principle reveal">
+              <h3>输入效率</h3>
+              <p>文本、语音、附件和模板入口同时存在，让用户用最顺手的方式开始任务；语音转写后立即形成可编辑的结构化任务卡。</p>
+            </article>
+            <article class="principle reveal">
+              <h3>反馈清晰度</h3>
+              <p>所有长任务都必须有阶段性反馈，状态机清晰可见，关键步骤可暂停、修改、确认，避免“黑盒执行”带来的不安。</p>
+            </article>
+            <article class="principle reveal">
+              <h3>完成路径</h3>
+              <p>结果页不是终点，而是下一步动作的入口。发送、保存、导出、继续追问和沉淀模板必须连成连续路径。</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="mvp">
+        <div class="container">
+          <div class="section-head reveal">
+            <div>
+              <span class="eyebrow">Requirement Framework</span>
+              <h2>MVP 到增强能力的需求分层</h2>
+            </div>
+            <p>
+              产品上线时不需要一次性把所有能力做满。先把最关键的任务闭环打通，再用模板、记忆和工具连接逐步增强体验。
+            </p>
+          </div>
+          <div class="mvp-grid">
+            <div class="roadmap reveal">
+              <h3>需求路线图</h3>
+              <div class="roadmap-list">
+                <div class="roadmap-item">
+                  <strong>P0</strong>
+                  <p>文本与语音输入、意图识别、关键补充提问、任务卡、执行状态、结构化结果页、关键动作确认、历史记录。</p>
+                </div>
+                <div class="roadmap-item">
+                  <strong>P1</strong>
+                  <p>常用模板、个人记忆、外部工具连接、语音播报、结果导出和跨设备连续任务能力。</p>
+                </div>
+                <div class="roadmap-item">
+                  <strong>P2</strong>
+                  <p>主动协作能力，根据历史上下文和当前场景推荐下一步动作，进一步缩短任务完成路径。</p>
+                </div>
+              </div>
+            </div>
+
+            <aside class="metric-card reveal">
+              <h3>核心指标</h3>
+              <div class="metric-stack">
+                <div class="metric">
+                  <span>首次输入成功率</span>
+                  <strong>↑</strong>
+                </div>
+                <div class="metric">
+                  <span>任务完成率</span>
+                  <strong>↑</strong>
+                </div>
+                <div class="metric">
+                  <span>结果确认通过率</span>
+                  <strong>↑</strong>
+                </div>
+                <div class="metric">
+                  <span>平均完成时长</span>
+                  <strong>↓</strong>
+                </div>
+                <div class="metric">
+                  <span>返工率</span>
+                  <strong>↓</strong>
+                </div>
+              </div>
+              <p style="margin: 18px 0 0; color: var(--text-muted); line-height: 1.85;">
+                这些指标分别对应输入、执行、确认三段链路的表现。它们能帮助产品团队持续验证：这个助手是不是在真正帮用户完成任务。
+              </p>
+            </aside>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-shell reveal">
+        <div>
+          <h2>一个好的 AI 助手，不该只会回答问题。</h2>
+          <p>
+            AIVA 的设计重点是让用户在 GUI、语音与任务反馈之间获得统一体验。它既能像搜索一样快，又能像执行代理一样可追踪、可确认、可落地。
+          </p>
+        </div>
+        <div class="footer-tags" aria-label="关键词">
+          <span>GUI 工作台</span>
+          <span>语音输入</span>
+          <span>任务卡</span>
+          <span>结果确认</span>
+          <span>历史记忆</span>
+          <span>智能交互</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const scenarios = {
+      info: {
+        title: "信息获取：先给结论，再给证据",
+        tag: "AIVA / Ask Flow",
+        desc: "系统先识别出这是一个“比较 + 总结”型请求，只补充关键范围，然后返回一句话结论、三条重点和可展开的来源说明。",
+        transcript: "“帮我比较一下两个 AI 助手方案，重点看语音交互和任务反馈差异，结论要能直接拿去汇报。”",
+        chip: "Summary Ready",
+        previewTitle: "一句话结论",
+        previewBody: "方案 A 适合高频问答，方案 B 在语音发起和任务反馈上更适合做真正的助手型产品。",
+        previewExtraTitle: "设计价值",
+        previewExtraBody: "用户不需要先学会提 Prompt，系统通过追问最少的信息缺口，直接给出汇报可用答案。",
+        steps: [
+          "识别意图为“比较 + 总结”，自动归类到信息获取场景。",
+          "仅追问一个关键问题：你更关注桌面办公还是移动语音场景？",
+          "输出速读层摘要，同时保留来源依据和可展开细节。"
+        ]
+      },
+      task: {
+        title: "任务执行：让系统工作过程始终可见",
+        tag: "AIVA / Task Flow",
+        desc: "用户把目标交给 AI 后，系统会先生成任务卡和执行计划，再以时间线方式反馈当前步骤、使用的数据和待确认节点。",
+        transcript: "“把今天会议的录音整理成纪要，再拆成每个人的待办，最后生成一封同步邮件。”",
+        chip: "Task In Progress",
+        previewTitle: "当前任务卡",
+        previewBody: "目标：会议纪要 + 行动项 + 邮件草稿。系统已完成内容整理，正在生成责任人与截止时间映射。",
+        previewExtraTitle: "系统反馈",
+        previewExtraBody: "右侧执行面板实时显示步骤状态，用户可以暂停、修改目标或中断任务，而不是等待一个黑盒结果。",
+        steps: [
+          "将自然语言自动拆成 3 个步骤，并标明输入材料与输出格式。",
+          "在执行中展示“处理中 / 已完成 / 待确认”状态，建立控制感。",
+          "一旦涉及发信、创建任务等外部动作，就自动插入确认节点。"
+        ]
+      },
+      confirm: {
+        title: "结果确认：先预览风险，再完成动作",
+        tag: "AIVA / Confirm Flow",
+        desc: "AI 输出并不等于任务完成。结果确认页负责把摘要、差异、风险和操作影响范围并排展示，让用户用最短时间做出判断。",
+        transcript: "“邮件草稿先给我看一眼，把和原文档不同的地方高亮，再告诉我是否会覆盖旧版本。”",
+        chip: "Ready For Approval",
+        previewTitle: "确认前预览",
+        previewBody: "新增 3 条行动项，修改了邮件语气，并准备覆盖原有周报模板。系统提示：覆盖后将保留历史版本，可撤回 7 天。",
+        previewExtraTitle: "设计价值",
+        previewExtraBody: "高风险动作统一先预览、再确认，结果页提供一键发送、保存草稿、导出和继续追问多个后续动作。",
+        steps: [
+          "结构化展示结果摘要、修改点、风险说明和影响范围。",
+          "对发送、保存、覆盖等动作要求用户明确确认，不默认直接执行。",
+          "确认后自动将结果沉淀到历史记录与记忆，支持后续复用。"
+        ]
+      }
+    };
+
+    const buttons = document.querySelectorAll(".scenario-btn");
+    const titleEl = document.getElementById("scenarioTitle");
+    const tagEl = document.getElementById("scenarioTag");
+    const badgeEl = document.getElementById("scenarioBadge");
+    const descEl = document.getElementById("scenarioDesc");
+    const transcriptEl = document.getElementById("scenarioTranscript");
+    const chipEl = document.getElementById("scenarioChip");
+    const previewTitleEl = document.getElementById("scenarioPreviewTitle");
+    const previewBodyEl = document.getElementById("scenarioPreviewBody");
+    const previewExtraTitleEl = document.getElementById("scenarioPreviewExtraTitle");
+    const previewExtraBodyEl = document.getElementById("scenarioPreviewExtraBody");
+    const stepsEl = document.getElementById("scenarioSteps");
+
+    function renderScenario(key) {
+      const scenario = scenarios[key];
+      if (!scenario) return;
+
+      titleEl.textContent = scenario.title;
+      tagEl.textContent = scenario.tag;
+      badgeEl.textContent = "Live Scenario";
+      descEl.textContent = scenario.desc;
+      transcriptEl.textContent = scenario.transcript;
+      chipEl.textContent = scenario.chip;
+      previewTitleEl.textContent = scenario.previewTitle;
+      previewBodyEl.textContent = scenario.previewBody;
+      previewExtraTitleEl.textContent = scenario.previewExtraTitle;
+      previewExtraBodyEl.textContent = scenario.previewExtraBody;
+      stepsEl.innerHTML = scenario.steps
+        .map((item) => `<div class="stage-list-item">${item}</div>`)
+        .join("");
+
+      buttons.forEach((button) => {
+        button.classList.toggle("active", button.dataset.scenario === key);
+      });
+    }
+
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => renderScenario(button.dataset.scenario));
+    });
+
+    renderScenario("info");
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+
+    document.querySelectorAll(".reveal").forEach((node) => observer.observe(node));
+  </script>
+</body>
+</html>
